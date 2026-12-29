@@ -5,7 +5,9 @@ couche « Zone X - Autorisé ». L'état est donc la visibilité de ces couches.
 
 Règlement 198-2024 : du 15 novembre au 15 avril, le stationnement est interdit de
 minuit à 7 h sauf si un avis de levée est publié, au plus tard à 17 h la veille. Un
-avis ne vaut que pour UNE nuit : une carte non mise à jour ne prouve donc rien.
+avis ne vaut que pour UNE nuit. Si la carte n'a pas été mise à jour pour cette nuit :
+- « Interdit » reste vrai, car l'interdiction s'applique par défaut ;
+- « Autorisé » ne prouve rien, car la levée affichée visait une nuit précédente.
 
 En cas de doute, le résultat est None (inconnu), jamais True.
 """
@@ -23,8 +25,9 @@ END_OF_NIGHT = time(7)
 PUBLICATION_DEADLINE = time(17)
 
 OK = "ok"
-PENDING = "en_attente"  # pas encore mise à jour, avant 17 h
-STALE = "perime"  # pas mise à jour alors qu'elle devrait l'être
+DEFAULT_BAN = "interdit_par_defaut"  # aucune levée publiée pour cette nuit
+PENDING = "en_attente"  # « Autorisé » d'une nuit précédente, avant 17 h
+STALE = "perime"  # « Autorisé » d'une nuit précédente, après 17 h
 UNRECOGNIZED = "non_reconnu"
 OFF_SEASON = "hors_saison"
 
@@ -112,14 +115,15 @@ def parse(item: Any, webmap: Any, now: datetime) -> dict[str, ZoneStatus]:
             reason = OFF_SEASON
         elif updated > now + timedelta(minutes=10):
             reason = UNRECOGNIZED  # date dans le futur
-        elif updated < window_start:
-            before_deadline = END_OF_NIGHT <= now.time() < PUBLICATION_DEADLINE
-            reason = PENDING if before_deadline else STALE
         elif (forbidden, permitted) == (True, False):
-            allowed, reason = False, OK
-        elif (forbidden, permitted) == (False, True):
+            allowed = False
+            reason = OK if updated >= window_start else DEFAULT_BAN
+        elif (forbidden, permitted) != (False, True):
+            reason = UNRECOGNIZED
+        elif updated >= window_start:
             allowed, reason = True, OK
         else:
-            reason = UNRECOGNIZED
+            before_deadline = END_OF_NIGHT <= now.time() < PUBLICATION_DEADLINE
+            reason = PENDING if before_deadline else STALE
         result[zone] = ZoneStatus(allowed, reason, morning, updated)
     return result

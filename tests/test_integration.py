@@ -77,13 +77,18 @@ async def test_flow_states_and_unload(hass, city, freezer):
     assert entry.state is ConfigEntryState.NOT_LOADED
 
 
-async def test_allowed_then_expires_at_seven(hass, city, freezer):
-    """« Permis » CONSTRUIT : il disparaît à 7 h, sans attendre 15 minutes."""
+def _zone_b_permise():
+    """Carte CONSTRUITE : zone B « Autorisé », les autres « Interdit »."""
     webmap = json.loads(json.dumps(WEBMAP))
     for layer in webmap["operationalLayers"]:
         if layer["title"].startswith("Zone B"):
             layer["visibility"] = not layer["visibility"]
-    city(webmap)
+    return webmap
+
+
+async def test_allowed_then_expires_at_seven(hass, city, freezer):
+    """« Permis » disparaît à 7 h, sans attendre 15 minutes."""
+    city(_zone_b_permise())
     freezer.move_to("2026-12-29 06:55:00-05:00")
     await _add(hass)
     assert hass.states.get(SENSOR.format("a")).state == "off"
@@ -92,13 +97,18 @@ async def test_allowed_then_expires_at_seven(hass, city, freezer):
     await _tick(hass, freezer, "2026-12-29 07:00:10-05:00")
     state = hass.states.get(SENSOR.format("b"))
     assert (state.state, state.attributes["raison"]) == ("unknown", "en_attente")
+    state = hass.states.get(SENSOR.format("a"))
+    assert (state.state, state.attributes["raison"]) == ("off", "interdit_par_defaut")
 
 
 async def test_stale_is_logged(hass, city, freezer, caplog):
+    city(_zone_b_permise())
     freezer.move_to("2026-12-29 18:00:00-05:00")
     await _add(hass)
-    assert hass.states.get(SENSOR.format("a")).state == "unknown"
-    assert "zone A : perime" in caplog.text
+    assert hass.states.get(SENSOR.format("a")).state == "off"
+    assert hass.states.get(SENSOR.format("b")).state == "unknown"
+    assert "zone B : perime" in caplog.text
+    assert "zone A" not in caplog.text
 
 
 @pytest.mark.parametrize(

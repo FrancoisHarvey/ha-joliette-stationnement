@@ -89,6 +89,30 @@ def test_expiration(now, allowed, reason):
     assert etats(result)["C"] == (allowed, reason)
 
 
+@pytest.mark.parametrize(
+    "now",
+    [
+        (2026, 12, 29, 7, 0),
+        (2026, 12, 29, 16, 39),  # constaté en direct : carte inchangée depuis la veille
+        (2026, 12, 29, 18, 0),
+        (2026, 12, 30, 2, 0),
+    ],
+)
+def test_interdit_non_mis_a_jour_reste_interdit(now):
+    result = p.parse(ITEM, WEBMAP, datetime(*now, tzinfo=TZ))
+    assert etats(result) == dict.fromkeys("ABC", (False, "interdit_par_defaut"))
+
+
+def test_carte_perimee_zones_mixtes_construit():
+    webmap = construit(A=(False, True), B=(True, True))
+    result = p.parse(ITEM, webmap, datetime(2026, 12, 29, 18, 0, tzinfo=TZ))
+    assert etats(result) == {
+        "A": (None, "perime"),
+        "B": (None, "non_reconnu"),
+        "C": (False, "interdit_par_defaut"),
+    }
+
+
 def test_date_dans_le_futur():
     result = p.parse(item(2026, 12, 29, 5, 0), TOUT_PERMIS, SOIR)
     assert etats(result)["A"] == (None, "non_reconnu")

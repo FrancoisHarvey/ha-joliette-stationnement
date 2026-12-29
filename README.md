@@ -38,12 +38,13 @@ Il y a un capteur par zone, par exemple `binary_sensor.joliette_stationnement_pe
 Attributs : `nuit_du`, `nuit_au`, `derniere_mise_a_jour` et `raison` :
 
 - `ok` : la carte a été mise à jour pour cette nuit
-- `en_attente` : la Ville n'a pas encore mis la carte à jour aujourd'hui (normal avant 17 h)
-- `perime` : il est passé 17 h et la carte n'a pas été mise à jour
+- `interdit_par_defaut` : la carte affiche encore « Interdit » et n'a pas été mise à jour pour cette nuit. L'interdiction s'applique tant qu'aucune levée n'est publiée.
+- `en_attente` : la carte affiche encore l'« Autorisé » d'une nuit précédente (normal avant 17 h)
+- `perime` : même chose, mais il est passé 17 h
 - `non_reconnu` : la carte est contradictoire ou a changé de format
 - `hors_saison` : l'interdiction hivernale ne s'applique pas
 
-La carte est vérifiée toutes les 15 minutes. Avant 17 h, la Ville peut encore changer sa décision.
+La carte est vérifiée toutes les 15 minutes. Avant 17 h, la Ville peut encore changer sa décision : un « Interdit » peut devenir « Permis ».
 
 ## Exemple : avis le soir si ce n'est pas permis
 
