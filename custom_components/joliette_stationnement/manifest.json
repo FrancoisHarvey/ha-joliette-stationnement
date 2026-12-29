@@ -1,0 +1,13 @@
+{
+  "domain": "joliette_stationnement",
+  "name": "Stationnement de nuit Joliette",
+  "codeowners": ["@FrancoisHarvey"],
+  "config_flow": true,
+  "documentation": "https://github.com/FrancoisHarvey/ha-joliette-stationnement",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/FrancoisHarvey/ha-joliette-stationnement/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

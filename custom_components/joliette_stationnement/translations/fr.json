@@ -1,0 +1,35 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stationnement de nuit Joliette",
+        "description": "Ajouter les capteurs de stationnement de nuit des zones A, B et C ?"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "permis_zone_a": {
+        "name": "Stationnement permis zone A",
+        "state": {
+          "on": "Permis",
+          "off": "Interdit"
+        }
+      },
+      "permis_zone_b": {
+        "name": "Stationnement permis zone B",
+        "state": {
+          "on": "Permis",
+          "off": "Interdit"
+        }
+      },
+      "permis_zone_c": {
+        "name": "Stationnement permis zone C",
+        "state": {
+          "on": "Permis",
+          "off": "Interdit"
+        }
+      }
+    }
+  }
+}
